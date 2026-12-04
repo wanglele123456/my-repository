@@ -1,0 +1,8 @@
+pandas==2.2.3
+numpy
+matplotlib
+seaborn
+notebook
+ipykernel
+streamlit
+openpyxl

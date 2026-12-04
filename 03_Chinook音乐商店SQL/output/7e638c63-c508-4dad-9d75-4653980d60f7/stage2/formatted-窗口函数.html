@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="docx-page-size" content="A4">
+<title>SQL 常用窗口函数详解</title>
+<style>
+:root {
+  --page-content-width: 15.6cm;
+  --fs-title: 26pt;
+  --fs-h1: 18pt;
+  --fs-h2: 15pt;
+  --fs-h3: 13pt;
+  --fs-body: 12pt;
+  --fs-small: 10pt;
+  --ff-heading: "黑体", SimHei, "微软雅黑", Microsoft YaHei, sans-serif;
+  --ff-body: "宋体", SimSun, serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --lh-body: 1.6;
+  --lh-heading: 1.3;
+  --color-primary: #2563EB;
+  --color-text: #111827;
+  --color-muted: #6B7280;
+  --color-border: #D1D5DB;
+  --color-bg: #FFFFFF;
+  --color-code-bg: #F3F4F6;
+  --color-highlight: #EFF6FF;
+  --color-warn-bg: #FEF3C7;
+  --color-warn-border: #F59E0B;
+  --spacing-paragraph: 0.5em;
+  --spacing-section: 1.6em;
+  --spacing-block: 1em;
+  --margin-page: 2.5cm;
+  --spacing-xs: 0.25em;
+  --spacing-sm2: 0.3em;
+  --spacing-sm: 0.4em;
+  --spacing-md: 0.6em;
+  --spacing-lg: 0.8em;
+  --spacing-xl: 1.5em;
+  --spacing-2xl: 3em;
+  --spacing-li: 0.35em;
+  --spacing-list-indent: 2em;
+  --spacing-cell-pad: 0.5em 0.8em;
+  --spacing-cell-pad2: 0.4em 0.6em;
+  --spacing-block-pad: 0.8em 1em;
+  --spacing-inline-pad: 0 0.25em;
+  --spacing-note-pad: 0.6em 0.9em;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+section[role="cover"] { padding-top: 5cm; }
+.cover-eyebrow {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-body);
+  color: var(--color-primary);
+  text-align: center;
+  letter-spacing: 2px;
+  margin-bottom: var(--spacing-xl);
+}
+.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--color-text);
+  text-align: center;
+  line-height: var(--lh-heading);
+  margin-bottom: var(--spacing-md);
+}
+.cover-subtitle {
+  font-family: var(--ff-body);
+  font-size: var(--fs-h3);
+  color: var(--color-muted);
+  text-align: center;
+  margin-bottom: var(--spacing-2xl);
+}
+.cover-meta {
+  width: 70%;
+  margin-left: auto;
+  margin-right: auto;
+  border-collapse: collapse;
+}
+.cover-meta td {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  padding: var(--spacing-cell-pad);
+  border: none;
+  text-align: left;
+}
+.cover-meta td.label { color: var(--color-muted); width: 30%; }
+section[role="body"] { padding-top: 1cm; }
+h1, h2, h3 {
+  font-family: var(--ff-heading);
+  line-height: var(--lh-heading);
+  font-weight: 700;
+  color: var(--color-text);
+  text-indent: 0;
+}
+h1 {
+  font-size: var(--fs-h1);
+  color: var(--color-primary);
+  margin-top: var(--spacing-section);
+  margin-bottom: var(--spacing-block);
+  border-bottom: 2px solid var(--color-primary);
+  padding-bottom: var(--spacing-sm2);
+}
+h2 {
+  font-size: var(--fs-h2);
+  color: var(--color-primary);
+  margin-top: var(--spacing-section);
+  margin-bottom: var(--spacing-paragraph);
+}
+h3 {
+  font-size: var(--fs-h3);
+  margin-top: var(--spacing-block);
+  margin-bottom: var(--spacing-paragraph);
+}
+p { margin-bottom: var(--spacing-paragraph); text-align: justify; }
+.para { text-indent: 2em; }
+.no-indent { text-indent: 0; }
+ul, ol { padding-left: var(--spacing-list-indent); margin-bottom: var(--spacing-paragraph); }
+li { margin-bottom: var(--spacing-li); }
+strong { font-weight: 700; }
+table.data {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: var(--spacing-paragraph);
+  margin-bottom: var(--spacing-block);
+}
+table.data th, table.data td {
+  font-family: var(--ff-body);
+  font-size: var(--fs-small);
+  padding: var(--spacing-cell-pad2);
+  border: 1px solid var(--color-border);
+  text-align: left;
+  text-indent: 0;
+}
+table.data th {
+  font-weight: 700;
+  background: var(--color-highlight);
+  color: var(--color-text);
+}
+pre.code {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  background: var(--color-code-bg);
+  border: 1px solid var(--color-border);
+  padding: var(--spacing-block-pad);
+  margin-top: var(--spacing-paragraph);
+  margin-bottom: var(--spacing-block);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  text-indent: 0;
+  color: var(--color-text);
+}
+code.inline {
+  font-family: var(--ff-mono);
+  font-size: var(--fs-small);
+  background: var(--color-code-bg);
+  color: var(--color-primary);
+  padding: var(--spacing-inline-pad);
+}
+.note {
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-highlight);
+  padding: var(--spacing-note-pad);
+  margin-top: var(--spacing-paragraph);
+  margin-bottom: var(--spacing-block);
+  text-indent: 0;
+}
+.warn {
+  border-left: 3px solid var(--color-warn-border);
+  background: var(--color-warn-bg);
+  padding: var(--spacing-note-pad);
+  margin-top: var(--spacing-paragraph);
+  margin-bottom: var(--spacing-block);
+  text-indent: 0;
+}
+.divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--spacing-section);
+  margin-bottom: var(--spacing-section);
+}
+.meta-block {
+  border: 1px solid var(--color-border);
+  background: var(--color-code-bg);
+  padding: var(--spacing-block-pad);
+  margin-top: var(--spacing-paragraph);
+}
+.meta-block p { text-indent: 0; margin-bottom: var(--spacing-xs); }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-eyebrow">SQL 数据分析 · 实战教程</p>
+  <p class="cover-title">SQL 常用窗口函数详解</p>
+  <p class="cover-subtitle">作用 · 用法 · 真实数据实例</p>
+  <table class="cover-meta"><thead><tr><td class="label">基于数据库</td><td>Chinook 音乐商店示例库（SQLite）</td></tr></thead><tbody><tr><td class="label">示例数据量</td><td>订单 412 行 · 曲目 3503 行</td></tr><tr><td class="label">目标读者</td><td>SQL 初级到中级使用者</td></tr><tr><td class="label">预计阅读</td><td>约 15 分钟</td></tr></tbody></table>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1>SQL 常用窗口函数详解：作用、用法与实例</h1>
+
+<h2>TL;DR</h2>
+<p class="para">窗口函数（Window Function）是 SQL 里"在不合并行的前提下，跨多行做计算"的工具。普通 <code class="inline">GROUP BY</code> 会把多行压成一行，而窗口函数计算完之后每一行都还在，并把结果贴回到每一行上。它最擅长三件事：<strong>排名</strong>（ROW_NUMBER / RANK / DENSE_RANK）、<strong>取前后行</strong>（LAG / LEAD）、<strong>累计与移动聚合</strong>（SUM / AVG OVER）。本文所有例子都用真实的 Chinook 音乐商店数据库跑通，结果可直接对照。</p>
+
+<h2>一、先搞懂：窗口函数到底是什么</h2>
+<p class="para">这一章先建立直觉：窗口函数解决的是什么问题，以及它由哪几个部件组成。搞懂这三点，后面所有函数都是同一套骨架的变体。</p>
+
+<h3>1.1 一句话理解</h3>
+<p class="para">想象你在看一张 Excel 表。<code class="inline">GROUP BY</code> 相当于做了数据透视，把 412 笔订单压缩成 59 行客户汇总；而窗口函数相当于在表格右边新增一列，这一列的值由当前行和它周围的一些行共同算出来，但你原来的 412 行一行没少。</p>
+<p class="para">这就是为什么它叫"窗口"：每一行都能看到一个行集合（窗口），函数在这个窗口内计算。</p>
+
+<h3>1.2 统一语法骨架</h3>
+<pre class="code">函数名(列) OVER (
+    PARTITION BY 分组列      -- 可选：把数据切成多个独立窗口（类似 GROUP BY，但不合并行）
+    ORDER BY 排序列          -- 可选：决定窗口内行的先后顺序
+    帧子句(Frame)            -- 可选：决定窗口包含哪些行，如 ROWS BETWEEN ... AND ...
+)</pre>
+<p class="no-indent">三个部件的作用，用一句话各说清楚：</p>
+<table class="data"><thead><tr><th>部件</th><th>作用</th><th>类比</th></tr></thead><tbody><tr><td>PARTITION BY</td><td>把数据按列切成互不相干的组，函数在每组内部独立计算</td><td>相当于"分班计算"，各班互不干扰</td></tr><tr><td>ORDER BY</td><td>决定每组内谁先谁后，累计、排名、前后取值都依赖它</td><td>相当于"排队顺序"</td></tr><tr><td>帧子句</td><td>精确规定当前行的窗口从哪一行到哪一行</td><td>相当于"视野范围"</td></tr></tbody></table>
+
+<h3>1.3 本文所有例子的数据环境</h3>
+<ul>
+  <li>数据库：Chinook 音乐商店示例库（SQLite）</li>
+  <li><code class="inline">Invoice</code>（订单表）：412 行，字段有 InvoiceId、CustomerId、InvoiceDate、Total</li>
+  <li><code class="inline">Track</code>（曲目表）：3503 行，字段有 TrackId、Name、UnitPrice</li>
+  <li>为了输出简洁，例子里常加 <code class="inline">WHERE CustomerId = 1</code> 只看单个客户</li>
+</ul>
+<p class="note">&nbsp;&nbsp;说明：窗口函数在 MySQL 8.0+、PostgreSQL、SQL Server、Oracle、SQLite 3.25+ 都支持。本文用 SQLite 演示，语法与其他数据库基本一致。</p>
+
+<h2>二、排名类：ROW_NUMBER / RANK / DENSE_RANK</h2>
+<p class="para">这三个函数都用来打名次，区别只在遇到并列时怎么处理。</p>
+
+<h3>2.1 ROW_NUMBER：不重复的连续行号</h3>
+<p class="para"><strong>作用</strong>：给每一行分配一个从 1 开始的序号，绝不重复。即使两行数据完全相同，也会一个拿 1、一个拿 2。</p>
+<p class="no-indent"><strong>语法：</strong></p>
+<pre class="code">ROW_NUMBER() OVER (PARTITION BY 分组列 ORDER BY 排序列)</pre>
+<p class="no-indent"><strong>实例</strong>：查看客户 1 的每一笔订单，按日期从新到旧编号。</p>
+<pre class="code">SELECT CustomerId, InvoiceId, InvoiceDate, Total,
+       ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY InvoiceDate DESC) AS rn
+FROM Invoice
+WHERE CustomerId = 1
+ORDER BY InvoiceDate DESC;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>CustomerId</th><th>InvoiceId</th><th>InvoiceDate</th><th>Total</th><th>rn</th></tr></thead><tbody><tr><td>1</td><td>382</td><td>2025-08-07</td><td>8.91</td><td>1</td></tr><tr><td>1</td><td>327</td><td>2024-12-07</td><td>13.86</td><td>2</td></tr><tr><td>1</td><td>316</td><td>2024-10-27</td><td>1.98</td><td>3</td></tr><tr><td>1</td><td>195</td><td>2023-05-06</td><td>0.99</td><td>4</td></tr><tr><td>1</td><td>143</td><td>2022-09-15</td><td>5.94</td><td>5</td></tr></tbody></table>
+<p class="no-indent"><strong>最高频用法——每组取第一名：</strong>ROW_NUMBER 最常见的实战价值，是配合 <code class="inline">WHERE rn = 1</code> 取每组的最新一条或最贵一条。比如取每个客户最近的一笔订单：</p>
+<pre class="code">WITH t AS (
+    SELECT CustomerId, InvoiceDate, Total,
+           ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY InvoiceDate DESC) AS rn
+    FROM Invoice
+)
+SELECT CustomerId, InvoiceDate, Total
+FROM t
+WHERE rn = 1
+ORDER BY CustomerId
+LIMIT 5;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>CustomerId</th><th>InvoiceDate</th><th>Total</th></tr></thead><tbody><tr><td>1</td><td>2025-08-07</td><td>8.91</td></tr><tr><td>2</td><td>2024-07-13</td><td>0.99</td></tr><tr><td>3</td><td>2025-09-20</td><td>0.99</td></tr><tr><td>4</td><td>2025-10-03</td><td>1.98</td></tr><tr><td>5</td><td>2025-05-06</td><td>8.91</td></tr></tbody></table>
+<p class="note">&nbsp;&nbsp;记住这个套路：先编号、再筛选。这是去重取 Top1 的标准解法，比 GROUP BY + MAX 再关联回原表更简洁。</p>
+
+<h3>2.2 RANK 与 DENSE_RANK：处理并列</h3>
+<p class="no-indent"><strong>作用：</strong></p>
+<ul>
+  <li><code class="inline">RANK()</code>：并列时名次相同，但会跳号。两个人并列第 1，下一个就是第 3。</li>
+  <li><code class="inline">DENSE_RANK()</code>：并列时名次相同，且不跳号。两个人并列第 1，下一个还是第 2。</li>
+</ul>
+<p class="no-indent"><strong>实例</strong>：按单价从高到低给曲目排名，同时看三种函数的差异。</p>
+<pre class="code">SELECT TrackId, Name, UnitPrice,
+       ROW_NUMBER() OVER (ORDER BY UnitPrice DESC) AS rownum,
+       RANK()       OVER (ORDER BY UnitPrice DESC) AS rk,
+       DENSE_RANK() OVER (ORDER BY UnitPrice DESC) AS drk
+FROM Track
+ORDER BY UnitPrice DESC, TrackId
+LIMIT 6;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>TrackId</th><th>Name</th><th>UnitPrice</th><th>rownum</th><th>rk</th><th>drk</th></tr></thead><tbody><tr><td>2819</td><td>Battlestar Galactica: The Story So Far</td><td>1.99</td><td>1</td><td>1</td><td>1</td></tr><tr><td>2820</td><td>Occupation / Precipice</td><td>1.99</td><td>2</td><td>1</td><td>1</td></tr><tr><td>2821</td><td>Exodus, Pt. 1</td><td>1.99</td><td>3</td><td>1</td><td>1</td></tr><tr><td>2822</td><td>Exodus, Pt. 2</td><td>1.99</td><td>4</td><td>1</td><td>1</td></tr><tr><td>2823</td><td>Collaborators</td><td>1.99</td><td>5</td><td>1</td><td>1</td></tr><tr><td>2824</td><td>Torn</td><td>1.99</td><td>6</td><td>1</td><td>1</td></tr></tbody></table>
+<p class="para">怎么读这张表：前 6 首歌单价都是 1.99（并列第一）。rownum 不管并列，硬排 1~6；rk 和 drk 都给 1。如果有第 7 首单价 0.99，那么 RANK 会给它 7（跳号），DENSE_RANK 会给它 2（不跳号）。</p>
+
+<h3>2.3 三者对比速查</h3>
+<table class="data"><thead><tr><th>函数</th><th>并列处理</th><th>名次是否连续</th><th>典型场景</th></tr></thead><tbody><tr><td>ROW_NUMBER()</td><td>不并列，强行排序号</td><td>连续 1,2,3...</td><td>去重取 Top1、分页</td></tr><tr><td>RANK()</td><td>并列同名次，之后跳号</td><td>1,1,3,4...</td><td>比赛排名（并列第 1 后是第 3 名）</td></tr><tr><td>DENSE_RANK()</td><td>并列同名次，不跳号</td><td>1,1,2,3...</td><td>分数档位、密集排名</td></tr></tbody></table>
+
+<hr class="divider">
+<h2>三、偏移类：LAG / LEAD</h2>
+<p class="para">偏移类函数让你能引用同一分组里其他行的值，是做环比、同比、前后对比的利器。这一章讲两个方向相反的搭档。</p>
+
+<h3>3.1 LAG：取前一行的值</h3>
+<p class="para"><strong>作用</strong>：返回当前行之前第 N 行的值。最常用来算环比、与上一次的差值。</p>
+<p class="no-indent"><strong>语法：</strong></p>
+<pre class="code">LAG(列名, 偏移量, 默认值) OVER (PARTITION BY 分组列 ORDER BY 排序列)</pre>
+<ul>
+  <li>偏移量默认为 1（前一行）</li>
+  <li>如果前面没有行了（第一行），默认返回 NULL，也可以传第三个参数指定默认值</li>
+</ul>
+<p class="no-indent"><strong>实例</strong>：看客户 1 每笔订单与上一笔的金额差。</p>
+<pre class="code">SELECT CustomerId, InvoiceDate, Total,
+       LAG(Total) OVER (PARTITION BY CustomerId ORDER BY InvoiceDate) AS 上次金额,
+       ROUND(Total - LAG(Total) OVER (PARTITION BY CustomerId ORDER BY InvoiceDate), 2) AS 差额
+FROM Invoice
+WHERE CustomerId = 1
+ORDER BY InvoiceDate;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>InvoiceDate</th><th>Total</th><th>上次金额</th><th>差额</th></tr></thead><tbody><tr><td>2022-03-11</td><td>3.98</td><td>NULL</td><td>NULL</td></tr><tr><td>2022-06-13</td><td>3.96</td><td>3.98</td><td>-0.02</td></tr><tr><td>2022-09-15</td><td>5.94</td><td>3.96</td><td>1.98</td></tr><tr><td>2023-05-06</td><td>0.99</td><td>5.94</td><td>-4.95</td></tr><tr><td>2024-10-27</td><td>1.98</td><td>0.99</td><td>0.99</td></tr><tr><td>2024-12-07</td><td>13.86</td><td>1.98</td><td>11.88</td></tr><tr><td>2025-08-07</td><td>8.91</td><td>13.86</td><td>-4.95</td></tr></tbody></table>
+<p class="para">怎么读：第一行没有上一次，所以是 NULL；从第二行起，上次金额就是上一笔的 Total，差额 = 本次 - 上次。这就是环比增长的算法。</p>
+
+<h3>3.2 LEAD：取后一行的值</h3>
+<p class="para"><strong>作用</strong>：和 LAG 相反，返回当前行之后第 N 行的值。常用来算下一次、下一个状态。</p>
+<p class="no-indent"><strong>语法：</strong></p>
+<pre class="code">LEAD(列名, 偏移量, 默认值) OVER (PARTITION BY 分组列 ORDER BY 排序列)</pre>
+<p class="no-indent"><strong>实例</strong>：看每首曲目后面紧接着那首的价格。</p>
+<pre class="code">SELECT TrackId, Name, UnitPrice,
+       LEAD(UnitPrice) OVER (ORDER BY TrackId) AS 下首价格
+FROM Track
+ORDER BY TrackId
+LIMIT 5;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>TrackId</th><th>Name</th><th>UnitPrice</th><th>下首价格</th></tr></thead><tbody><tr><td>1</td><td>For Those About To Rock (We Salute You)</td><td>0.99</td><td>0.99</td></tr><tr><td>2</td><td>Balls to the Wall</td><td>0.99</td><td>0.99</td></tr><tr><td>3</td><td>Fast As a Shark</td><td>0.99</td><td>0.99</td></tr><tr><td>4</td><td>Restless and Wild</td><td>0.99</td><td>0.99</td></tr><tr><td>5</td><td>Princess of the Dawn</td><td>0.99</td><td>0.99</td></tr></tbody></table>
+<p class="note">&nbsp;&nbsp;LAG / LEAD 记忆法：LAG 是落后 / 回看，指前面的行；LEAD 是领先 / 前看，指后面的行。两者都靠 ORDER BY 决定前后的方向，所以 ORDER BY 一定不能漏。</p>
+
+<hr class="divider">
+<h2>四、聚合类：SUM / AVG OVER（累计与移动平均）</h2>
+<p class="para">这是窗口函数最强大的地方：把 SUM、AVG、COUNT、MAX、MIN 放进 OVER()，就变成累计或移动计算。</p>
+
+<h3>4.1 SUM OVER：累计求和</h3>
+<p class="para"><strong>作用</strong>：逐行累加，得到到当前行为止的总和。这就是二八法则分析里累计收入的算法。</p>
+<p class="no-indent"><strong>语法：</strong></p>
+<pre class="code">SUM(列名) OVER (PARTITION BY 分组列 ORDER BY 排序列)</pre>
+<p class="no-indent"><strong>实例</strong>：客户 1 的订单，按时间顺序看累计消费。</p>
+<pre class="code">SELECT CustomerId, InvoiceDate, Total,
+       ROUND(SUM(Total) OVER (PARTITION BY CustomerId ORDER BY InvoiceDate), 2) AS 累计
+FROM Invoice
+WHERE CustomerId = 1
+ORDER BY InvoiceDate;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>InvoiceDate</th><th>Total</th><th>累计</th></tr></thead><tbody><tr><td>2022-03-11</td><td>3.98</td><td>3.98</td></tr><tr><td>2022-06-13</td><td>3.96</td><td>7.94</td></tr><tr><td>2022-09-15</td><td>5.94</td><td>13.88</td></tr><tr><td>2023-05-06</td><td>0.99</td><td>14.87</td></tr><tr><td>2024-10-27</td><td>1.98</td><td>16.85</td></tr><tr><td>2024-12-07</td><td>13.86</td><td>30.71</td></tr><tr><td>2025-08-07</td><td>8.91</td><td>39.62</td></tr></tbody></table>
+<p class="para">怎么算的：7.94 = 3.98 + 3.96，13.88 = 3.98 + 3.96 + 5.94……每一行都是从第一行加到当前行。最后一行 39.62 就是客户 1 的总消费。</p>
+<p class="note">&nbsp;&nbsp;如果去掉 PARTITION BY CustomerId，就变成全表所有订单的累计；如果去掉 ORDER BY，则每行都得到相同的总和。要累计，ORDER BY 必不可少。</p>
+
+<h3>4.2 AVG OVER：移动平均</h3>
+<p class="para"><strong>作用</strong>：配合帧子句，算最近 N 行的平均值，也就是移动平均线。</p>
+<p class="no-indent"><strong>帧子句语法：</strong></p>
+<pre class="code">ROWS BETWEEN 起点 AND 终点
+-- 常见写法：
+-- ROWS BETWEEN 2 PRECEDING AND CURRENT ROW        → 含前 2 行 + 当前行（3 行窗口）
+-- ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW → 从第一行到当前行（累计）
+-- ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING         → 前 1 行 + 当前 + 后 1 行（居中窗口）</pre>
+<p class="no-indent"><strong>实例</strong>：按订单日期算最近 3 笔（含自己）的移动平均金额。</p>
+<pre class="code">SELECT InvoiceId, InvoiceDate, Total,
+       ROUND(AVG(Total) OVER (
+           ORDER BY InvoiceDate
+           ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ), 2) AS 移动均价
+FROM Invoice
+ORDER BY InvoiceDate
+LIMIT 6;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>InvoiceId</th><th>InvoiceDate</th><th>Total</th><th>移动均价</th></tr></thead><tbody><tr><td>1</td><td>2021-01-01</td><td>1.98</td><td>1.98</td></tr><tr><td>2</td><td>2021-01-02</td><td>3.96</td><td>2.97</td></tr><tr><td>3</td><td>2021-01-03</td><td>5.94</td><td>3.96</td></tr><tr><td>4</td><td>2021-01-06</td><td>8.91</td><td>6.27</td></tr><tr><td>5</td><td>2021-01-11</td><td>13.86</td><td>9.57</td></tr><tr><td>6</td><td>2021-01-19</td><td>0.99</td><td>7.92</td></tr></tbody></table>
+<ul>
+  <li>第 1 行：只有自己 → 1.98</li>
+  <li>第 2 行：(1.98 + 3.96) / 2 = 2.97</li>
+  <li>第 3 行：(1.98 + 3.96 + 5.94) / 3 = 3.96</li>
+  <li>第 4 行：窗口满 3 行，丢掉最早的 → (3.96 + 5.94 + 8.91) / 3 = 6.27</li>
+  <li>第 6 行：(8.91 + 13.86 + 0.99) / 3 = 7.92</li>
+</ul>
+<p class="para">看第 6 行：13.86 那笔大单虽然过去了，但仍在前 2 行的窗口里，所以均价被拉高，直到再往后一行它才会被挤出窗口。</p>
+
+<hr class="divider">
+<h2>五、帧子句：窗口到底能看到哪几行</h2>
+<p class="para">前面几章已经多次用到 <code class="inline">ROWS BETWEEN ... AND ...</code>，这一章把它单独讲透。它是窗口函数里最容易写、也最容易被忽略的部分——写错了不会报错，只会静悄悄地算错。</p>
+
+<h3>5.1 先分清三层“范围”</h3>
+<p class="para">初学时很容易把 PARTITION BY、ORDER BY 和帧子句混成一件事。其实它们各管一个维度，范围一层比一层窄，像三个套在一起的圆圈。</p>
+<table class="data"><thead><tr><th>部件</th><th>划定的范围</th><th>是否随行变动</th><th>类比</th></tr></thead><tbody><tr><td>PARTITION BY</td><td>把整张表切成互不相干的组</td><td>静态</td><td>先分班</td></tr><tr><td>ORDER BY</td><td>决定组内谁先谁后</td><td>静态</td><td>再排队</td></tr><tr><td>帧子句</td><td>当前行在这一队里能看到哪几行</td><td><strong>随当前行滑动</strong></td><td>手电筒只照一段</td></tr></tbody></table>
+<p class="note">&nbsp;&nbsp;关键区别：WHERE 是把数据一次性筛掉，筛完就固定；帧子句不删任何行，只是给每一行单独划一个“参与计算”的范围，而且这个范围随当前行一起移动——这正是“滑动窗口”这个名字的由来。</p>
+
+<h3>5.2 五个边界词</h3>
+<p class="no-indent"><strong>语法</strong>：帧子句写在 OVER() 的最后，用 BETWEEN 起点 AND 终点 描述。</p>
+<pre class="code">函数名(列) OVER (
+    PARTITION BY 分组列
+    ORDER BY 排序列
+    ROWS BETWEEN 起点 AND 终点    -- 帧子句
+)</pre>
+<p class="no-indent"><strong>起点和终点从下面五个词里挑</strong>：</p>
+<table class="data"><thead><tr><th>边界词</th><th>含义</th></tr></thead><tbody><tr><td>UNBOUNDED PRECEDING</td><td>分组的第一行（往前到底）</td></tr><tr><td>N PRECEDING</td><td>当前行往前数第 N 行</td></tr><tr><td>CURRENT ROW</td><td>当前行自己</td></tr><tr><td>N FOLLOWING</td><td>当前行往后数第 N 行</td></tr><tr><td>UNBOUNDED FOLLOWING</td><td>分组的最后一行（往后到底）</td></tr></tbody></table>
+<p class="no-indent"><strong>四种最常用的组合</strong>：</p>
+<pre class="code">-- 只看当前行自己
+ROWS BETWEEN CURRENT ROW AND CURRENT ROW
+
+-- 累计：从第一行加到当前行
+ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+
+-- 移动平均：前 2 行 + 当前行，共 3 行
+ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+
+-- 整组：首尾都撑开，FIRST_VALUE / LAST_VALUE 必须用这个
+ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</pre>
+<p class="note">&nbsp;&nbsp;简写提醒：<code class="inline">ROWS UNBOUNDED PRECEDING</code> 省略了 BETWEEN ... AND ...，它等价于终点为 CURRENT ROW。为免歧义，建议一律写全。</p>
+
+<h3>5.3 不写帧子句，数据库会替你选一个</h3>
+<p class="para">这是最隐蔽的坑：帧子句是可选的，但“不写”并不等于“整组”。数据库有两条默认规则。</p>
+<table class="data"><thead><tr><th>写法</th><th>默认帧</th><th>实际效果</th></tr></thead><tbody><tr><td>有 ORDER BY，没写帧</td><td>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</td><td>从第一行到当前行（累计）</td></tr><tr><td>没写 ORDER BY，也没写帧</td><td>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</td><td>整个分组</td></tr><tr><td>自己写了帧</td><td>以你写的为准</td><td>—</td></tr></tbody></table>
+<p class="para">理解这张表，就能解释一个看似矛盾的现象：同样是省略帧子句，为什么 SUM 的结果是对的，而 LAST_VALUE 的结果是错的？</p>
+<ul>
+<li><strong>SUM 没事</strong>：它的默认帧“从第一行到当前行”恰好就是累计想要的语义。</li>
+<li><strong>LAST_VALUE 出事</strong>：它要取“帧内最后一行”，而默认帧的上界正好是当前行，于是它每次都返回自己。</li>
+</ul>
+<p class="warn">&nbsp;&nbsp;结论：凡是取首值、末值，或者需要“看到当前行之后的行”，都必须显式写完整帧。这一点的完整案例见下一章 6.2。</p>
+
+<h3>5.4 ROWS 与 RANGE：最容易忽略的差别</h3>
+<p class="para">帧类型有两个关键字，看起来只差一个字母，行为却完全不同。</p>
+<table class="data"><thead><tr><th>关键字</th><th>按什么数</th><th>排序值相同的行怎么处理</th></tr></thead><tbody><tr><td>ROWS</td><td>按物理行数</td><td>按行逐个计算，互不影响</td></tr><tr><td>RANGE</td><td>按 ORDER BY 列的数值</td><td>值相同的行视为同一位置，整组一起进出</td></tr></tbody></table>
+<p class="para">Chinook 的 Track 表刚好能把差异放大到刺眼。全表 3503 首曲子里，单价 0.99 的有 <strong>3290 首</strong>（合计 3257.10），单价 1.99 的有 213 首（合计 423.87）。</p>
+<p class="no-indent"><strong>实例</strong>：按单价累计，对比两种帧类型。</p>
+<pre class="code">SELECT TrackId, UnitPrice,
+       SUM(UnitPrice) OVER (ORDER BY UnitPrice
+           ROWS  BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rows_累计,
+       SUM(UnitPrice) OVER (ORDER BY UnitPrice
+           RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS range_累计
+FROM Track
+ORDER BY UnitPrice, TrackId;</pre>
+<p class="no-indent"><strong>输出（节选：0.99 组开头 3 行、0.99 组最后 1 行、1.99 组第 1 行）</strong>：</p>
+<table class="data"><thead><tr><th>TrackId</th><th>UnitPrice</th><th>rows_累计</th><th>range_累计</th></tr></thead><tbody><tr><td>1</td><td>0.99</td><td>0.99</td><td>3257.10</td></tr><tr><td>2</td><td>0.99</td><td>1.98</td><td>3257.10</td></tr><tr><td>3</td><td>0.99</td><td>2.97</td><td>3257.10</td></tr><tr><td>3503</td><td>0.99</td><td>3257.10</td><td>3257.10</td></tr><tr><td>2819</td><td>1.99</td><td>3259.09</td><td>3680.97</td></tr></tbody></table>
+<p class="para">第一行就暴露了差异：ROWS 老老实实加了 0.99，RANGE 却直接跳到 3257.10——它把 3290 首同为 0.99 的曲子一次性全包进来了。</p>
+<ul>
+<li><strong>0.99 组最后一行两者相等</strong>（都是 3257.10），因为 ROWS 此时也刚好加完了整组。</li>
+<li><strong>跨到 1.99 时又分叉</strong>：ROWS 只加一首（3259.09），RANGE 把 213 首同价曲子整组加上（3257.10 + 423.87 = 3680.97）。</li>
+</ul>
+<p class="note">&nbsp;&nbsp;实用建议：日常默认用 ROWS，它的行为直观可控。只有在明确需要“按值分组”的语义时（比如按分数段累计人数）才用 RANGE。两者在排序值无重复时结果相同，一旦有重复就会分道扬镳。</p>
+
+<h3>5.5 三个直接抄的模板</h3>
+<pre class="code">-- 模板一：累计（从头到当前行）
+SUM(金额) OVER (
+    PARTITION BY 分组列 ORDER BY 排序列
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+)
+
+-- 模板二：N 期移动平均（前 N-1 行 + 当前行）
+AVG(金额) OVER (
+    ORDER BY 排序列
+    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+)
+
+-- 模板三：取首值 / 末值（必须撑开整帧）
+FIRST_VALUE(金额) OVER (
+    PARTITION BY 分组列 ORDER BY 排序列
+    ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+)</pre>
+<p class="para">记住一句话就够了：帧子句不决定算什么，只决定拿哪些行参与计算。而它划定的范围是活的，会跟着当前行一起滑动。</p>
+
+<h2>六、首尾值：FIRST_VALUE / LAST_VALUE</h2>
+<p class="para">首尾值函数用来取分组内第一行或最后一行的值，适合把基准值贴回每一行。这一章重点提醒 LAST_VALUE 的一个隐蔽陷阱。</p>
+
+<h3>6.1 FIRST_VALUE：取窗口第一行</h3>
+<p class="para"><strong>作用</strong>：返回窗口内第一行的值。常用来把某组的基准值贴到每一行。</p>
+<p class="no-indent"><strong>实例</strong>：把客户 2 的首单金额贴到他的每一笔订单上。</p>
+<pre class="code">SELECT CustomerId, InvoiceDate, Total,
+       ROUND(FIRST_VALUE(Total) OVER (
+           PARTITION BY CustomerId ORDER BY InvoiceDate
+           ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+       ), 2) AS 首单
+FROM Invoice
+WHERE CustomerId = 2
+ORDER BY InvoiceDate;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>CustomerId</th><th>InvoiceDate</th><th>Total</th><th>首单</th></tr></thead><tbody><tr><td>2</td><td>2021-01-01</td><td>1.98</td><td>1.98</td></tr><tr><td>2</td><td>2021-02-11</td><td>13.86</td><td>1.98</td></tr><tr><td>2</td><td>2021-10-12</td><td>8.91</td><td>1.98</td></tr><tr><td>2</td><td>2023-05-19</td><td>1.98</td><td>1.98</td></tr><tr><td>2</td><td>2023-08-21</td><td>3.96</td><td>1.98</td></tr></tbody></table>
+<p class="para">每一行的首单都是 1.98，也就是这个客户最早那笔订单的金额。</p>
+
+<h3>6.2 LAST_VALUE 的默认帧陷阱（重点避坑）</h3>
+<p class="para"><strong>作用</strong>：返回窗口内最后一行的值。但这里有一个几乎人人都会踩的坑。</p>
+<p class="no-indent"><strong>先看错误写法</strong>：只写 ORDER BY，不写完整帧子句。</p>
+<pre class="code">SELECT InvoiceDate, Total,
+       LAST_VALUE(Total) OVER (
+           PARTITION BY CustomerId ORDER BY InvoiceDate
+       ) AS 默认末值
+FROM Invoice
+WHERE CustomerId = 1
+ORDER BY InvoiceDate;</pre>
+<p class="no-indent"><strong>错误输出：</strong></p>
+<table class="data"><thead><tr><th>InvoiceDate</th><th>Total</th><th>默认末值</th></tr></thead><tbody><tr><td>2022-03-11</td><td>3.98</td><td>3.98</td></tr><tr><td>2022-06-13</td><td>3.96</td><td>3.96</td></tr><tr><td>2022-09-15</td><td>5.94</td><td>5.94</td></tr><tr><td>2023-05-06</td><td>0.99</td><td>0.99</td></tr></tbody></table>
+<p class="warn">&nbsp;&nbsp;问题：每一行的末值竟然等于它自己！原因是：一旦写了 ORDER BY 而没写帧子句，数据库默认帧是 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW——也就是从第一行到当前行。对每一行来说，它自己就是当前窗口的最后一行，所以 LAST_VALUE 当然返回自己。</p>
+<p class="no-indent"><strong>正确写法</strong>：显式指定完整帧，把窗口扩展到分组的最后一行。</p>
+<pre class="code">SELECT InvoiceDate, Total,
+       LAST_VALUE(Total) OVER (
+           PARTITION BY CustomerId ORDER BY InvoiceDate
+           ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING
+       ) AS 正确末值
+FROM Invoice
+WHERE CustomerId = 1
+ORDER BY InvoiceDate;</pre>
+<p class="no-indent"><strong>正确输出：</strong></p>
+<table class="data"><thead><tr><th>InvoiceDate</th><th>Total</th><th>正确末值</th></tr></thead><tbody><tr><td>2022-03-11</td><td>3.98</td><td>8.91</td></tr><tr><td>2022-06-13</td><td>3.96</td><td>8.91</td></tr><tr><td>2022-09-15</td><td>5.94</td><td>8.91</td></tr><tr><td>2023-05-06</td><td>0.99</td><td>8.91</td></tr><tr><td>2024-10-27</td><td>1.98</td><td>8.91</td></tr><tr><td>2024-12-07</td><td>13.86</td><td>8.91</td></tr><tr><td>2025-08-07</td><td>8.91</td><td>8.91</td></tr></tbody></table>
+<p class="para">现在每一行都正确返回了客户 1 最后一笔订单金额 8.91。</p>
+<p class="note">&nbsp;&nbsp;规则总结：用 FIRST_VALUE / LAST_VALUE 且带 ORDER BY 时，为保险起见都加上完整帧 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING，明确告诉数据库窗口覆盖整个分组。</p>
+
+<hr class="divider">
+<h2>七、分桶：NTILE</h2>
+<p class="para"><strong>作用</strong>：把数据尽量均匀地切成 N 个桶，每行分配一个桶号（1 到 N）。常用于分层分析，比如把客户分成高中低三档、算四分位数。</p>
+<p class="no-indent"><strong>语法：</strong></p>
+<pre class="code">NTILE(N) OVER (ORDER BY 排序列)</pre>
+<p class="no-indent"><strong>实例</strong>：把 59 个客户按总消费从高到低分成 4 档。</p>
+<pre class="code">WITH cs AS (
+    SELECT CustomerId, SUM(Total) AS s
+    FROM Invoice
+    GROUP BY CustomerId
+)
+SELECT CustomerId, ROUND(s, 2) AS 消费,
+       NTILE(4) OVER (ORDER BY s DESC) AS 档位
+FROM cs
+ORDER BY 档位, s DESC
+LIMIT 8;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>CustomerId</th><th>消费</th><th>档位</th></tr></thead><tbody><tr><td>6</td><td>49.62</td><td>1</td></tr><tr><td>26</td><td>47.62</td><td>1</td></tr><tr><td>57</td><td>46.62</td><td>1</td></tr><tr><td>45</td><td>45.62</td><td>1</td></tr><tr><td>46</td><td>45.62</td><td>1</td></tr><tr><td>24</td><td>43.62</td><td>1</td></tr><tr><td>28</td><td>43.62</td><td>1</td></tr><tr><td>37</td><td>43.62</td><td>1</td></tr></tbody></table>
+<p class="para">档位 = 1 是消费最高的四分之一客户。如果总数不能被 N 整除，前面的桶会多分一行（这是标准行为）。</p>
+
+<hr class="divider">
+<h2>八、综合实战：一句话看懂多个函数协作</h2>
+<p class="para">需求：给每个客户按消费排名，标出档位，并算出他在全表的累计收入占比。这一个查询里用了 CTE + 聚合 + 三种窗口函数：</p>
+<pre class="code">WITH customer AS (
+    SELECT CustomerId, SUM(Total) AS 客户收入
+    FROM Invoice
+    GROUP BY CustomerId
+),
+ranked AS (
+    SELECT CustomerId, 客户收入,
+           ROW_NUMBER() OVER (ORDER BY 客户收入 DESC) AS 排名,
+           NTILE(4)     OVER (ORDER BY 客户收入 DESC) AS 档位,
+           SUM(客户收入) OVER (ORDER BY 客户收入 DESC) AS 累计收入
+    FROM customer
+)
+SELECT 排名, CustomerId, ROUND(客户收入, 2) AS 客户收入,
+       档位,
+       ROUND(累计收入, 2) AS 累计收入,
+       ROUND(累计收入 / (SELECT SUM(Total) FROM Invoice), 4) AS 累计占比
+FROM ranked
+ORDER BY 排名
+LIMIT 5;</pre>
+<p class="no-indent"><strong>输出：</strong></p>
+<table class="data"><thead><tr><th>排名</th><th>CustomerId</th><th>客户收入</th><th>档位</th><th>累计收入</th><th>累计占比</th></tr></thead><tbody><tr><td>1</td><td>6</td><td>49.62</td><td>1</td><td>49.62</td><td>0.0213</td></tr><tr><td>2</td><td>26</td><td>47.62</td><td>1</td><td>97.24</td><td>0.0418</td></tr><tr><td>3</td><td>57</td><td>46.62</td><td>1</td><td>143.86</td><td>0.0618</td></tr><tr><td>4</td><td>45</td><td>45.62</td><td>1</td><td>189.48</td><td>0.0814</td></tr><tr><td>5</td><td>46</td><td>45.62</td><td>1</td><td>235.10</td><td>0.1009</td></tr></tbody></table>
+<p class="no-indent"><strong>结构拆解：</strong></p>
+<ol>
+  <li>customer 这一层用 GROUP BY 把 412 行订单压成 59 行客户汇总（这一步不能用窗口函数替代）。</li>
+  <li>ranked 这一层在已经汇总好的 59 行上同时做排名、分档、累计——三个窗口函数各司其职。</li>
+  <li>最外层用子查询 (SELECT SUM(Total) FROM Invoice) 拿到全局总收入 2328.60 作分母，算出累计占比。</li>
+</ol>
+<p class="para">这就是复杂 SQL 的核心组织方式：一层只做一件事，下一层从上一层取数。</p>
+
+<hr class="divider">
+<h2>九、常见错误与自查清单</h2>
+<p class="para">这一章汇总初学者最容易踩的坑，其中第一条是不报错但结果错误的隐蔽问题，务必看懂。最后给出一份可反复对照的自查清单。</p>
+
+<h3>9.1 把窗口函数和 GROUP BY 混在同一层</h3>
+<p class="para">这是最隐蔽的错误——不报错，但结果是错的。错误写法：</p>
+<pre class="code">-- 错误示范
+SELECT CustomerId, Total, SUM(Total) OVER (ORDER BY Total DESC)
+FROM Invoice
+GROUP BY CustomerId;</pre>
+<p class="para">Total 既不在 GROUP BY 里，也没被聚合，SQLite 会随便挑一笔订单的金额填进去；窗口函数再拿这些随便挑的数累加，结果毫无意义。</p>
+<p class="note">&nbsp;&nbsp;正确做法：分两层。先 GROUP BY 汇总，再用 CTE 包起来，在汇总结果上做窗口计算（见第八节）。</p>
+
+<h3>9.2 用 LAST_VALUE 不写完整帧</h3>
+<p class="para">见 6.2 节。默认帧是到当前行为止，导致 LAST_VALUE 总返回自己。加上完整帧 ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING 即可。</p>
+
+<h3>9.3 忘记写 ORDER BY</h3>
+<ul>
+  <li>排名、累计、LAG/LEAD 都依赖顺序，漏了 ORDER BY 结果就没意义。</li>
+  <li>只有全表总和这种不依赖顺序的场景，才可以省略。</li>
+</ul>
+
+<h3>9.4 混淆 ROW_NUMBER / RANK / DENSE_RANK</h3><p class="para">三者在没有并列时结果完全一样，一旦出现并列就立刻分化：ROW_NUMBER 强行排出 1、2、3；RANK 给并列同名次但会跳号（1、1、3）；DENSE_RANK 给并列同名次且不跳号（1、1、2）。选错的典型症状是“排名里莫名出现跳号”，或者“取前 N 名时人数多出来”。</p>
+<h3>9.5 把 ROWS 和 RANGE 混为一谈</h3>
+<p class="para">两者只在排序值有重复时才分叉，平时测试很容易蒙对，一上生产数据就翻车。涉及累计时默认写 ROWS，并确认排序值是否有大量重复——Chinook 里 3290 首同价曲子，就是 RANGE 会把结果瞬间放大的典型场景。</p>
+
+<p class="para">有并列时三者结果不同。记住：要不要并列同名次？要不要跳号？按 2.3 节的表选。</p>
+
+<h3>自查清单</h3>
+<ul>
+  <li>需要跨行计算但不想合并行？用窗口函数，不要用 GROUP BY</li>
+  <li>排名有并列吗？选对 ROW_NUMBER / RANK / DENSE_RANK</li>
+  <li>要累计或前后取值？检查 ORDER BY 是否写了、方向对不对</li>
+  <li>用了 FIRST_VALUE / LAST_VALUE？加完整帧</li>
+  <li>结果数字异常小或大幅偏离预期？检查是不是把聚合和窗口混在一层了</li>
+</ul>
+
+<hr class="divider">
+<h2>十、速查表</h2>
+<table class="data"><thead><tr><th>函数</th><th>作用</th><th>关键语法</th><th>典型场景</th></tr></thead><tbody><tr><td>ROW_NUMBER()</td><td>连续不重复行号</td><td>OVER (PARTITION BY ... ORDER BY ...)</td><td>每组取 Top1、分页、去重</td></tr><tr><td>RANK()</td><td>并列同名次、跳号</td><td>同上</td><td>比赛排名</td></tr><tr><td>DENSE_RANK()</td><td>并列同名次、不跳号</td><td>同上</td><td>分数档位</td></tr><tr><td>LAG()</td><td>取前面第 N 行</td><td>LAG(col, n, default) OVER (...)</td><td>环比、与上次比较</td></tr><tr><td>LEAD()</td><td>取后面第 N 行</td><td>LEAD(col, n, default) OVER (...)</td><td>下一次、下一状态</td></tr><tr><td>SUM() OVER</td><td>累计求和</td><td>加 ORDER BY 成累计</td><td>累计收入、帕累托分析</td></tr><tr><td>AVG() OVER</td><td>移动平均</td><td>加 ROWS BETWEEN ...</td><td>均线、滑动窗口</td></tr><tr><td>FIRST_VALUE()</td><td>窗口第一行值</td><td>建议加完整帧</td><td>取基准值贴回每行</td></tr><tr><td>LAST_VALUE()</td><td>窗口最后一行值</td><td>必须加完整帧</td><td>取末值（注意陷阱）</td></tr><tr><td>帧子句</td><td>限定窗口看到哪几行</td><td>ROWS BETWEEN 起点 AND 终点</td><td>累计、移动平均、首尾值</td></tr><tr><td>NTILE(N)</td><td>均分 N 桶</td><td>OVER (ORDER BY ...)</td><td>分层、分位数</td></tr></tbody></table>
+
+<hr class="divider">
+<h2>元信息</h2>
+<div class="meta-block">
+  <p>目标读者：初级到中级的 SQL 使用者，正在做数据分析练习</p>
+  <p>前置知识：基本的 SELECT / GROUP BY / 聚合函数</p>
+  <p>技术栈版本：SQLite 3.25+（窗口函数最低版本）；示例库为 Chinook 音乐商店库</p>
+  <p>实例数据来源：本文全部示例均在 Chinook 库真实运行，输出为原始结果（金额单位：美元）</p>
+  <p>预计阅读时间：15 分钟</p>
+</div>
+
+</section>
+</body>
+</html>
