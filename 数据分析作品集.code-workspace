@@ -20,6 +20,7 @@
     "files.encoding": "utf8",
     "files.autoGuessEncoding": true,
     "notebook.output.textLineLimit": 50,
+    "commentTranslate.source": "Google",
   },
   "extensions": {
     "recommendations": [
